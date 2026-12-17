@@ -1,0 +1,28 @@
+# NODEM device settings that are off in the image. This file is on the data partition (/data), which an
+# update (make <board>-flash) does not touch. To use it:
+#
+#     cp /data/config.example /data/config; vi /data/config; reboot
+#
+# /data/config is shell syntax (KEY=value), read at boot by the services. Keep it private (chmod 600): it
+# holds the registration code. Delete a line, or empty its value, to go back to the default.
+
+# --- Cloud (nodem-client) ---------------------------------------------------------------------------------
+# Written to /data/nodem/config at every boot. Without a cloud host the client runs unregistered.
+CLOUD_HOST=cloud.example.com
+REG_CODE=
+DEVICE_NAME=
+
+# --- SPI display: 3.5" 480x320 ILI9486 with XPT2046 touch on header pins 1-26 -----------------------------
+# The picture is written to its framebuffer besides the HDMI window; it is found by its driver's name.
+NODEM_FB_NAME=fb_ili9486
+# Lines for config.txt on the boot partition (the firmware reads it before Linux starts, so this is put in
+# place at boot, between "# BEGIN /data/config" and "# END /data/config", and the device reboots ONCE when
+# that changed it). Start at 32 MHz and go up (62500000) while the picture is stable.
+# rotate = 0/90/180/270; add swapxy / invx / invy to fix the touch axes.
+BOOT_CONFIG="
+dtoverlay=piscreen,speed=32000000,rotate=90
+"
+
+# --- Debug console ----------------------------------------------------------------------------------------
+# A root login on this TCP port (telnet <ip> 2323): NO password, NO encryption. Development networks only.
+DEBUG_CONSOLE_PORT=2323

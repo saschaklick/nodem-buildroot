@@ -1,0 +1,18 @@
+#!/bin/sh
+# Debug console on a TCP port (busybox telnetd + login). Config: /etc/default/debug-console
+[ -r /etc/default/debug-console ] && . /etc/default/debug-console
+[ -r /data/config ] && . /data/config
+PIDFILE=/var/run/telnetd.pid
+
+case "$1" in
+	start)
+		[ -n "$DEBUG_CONSOLE_PORT" ] || exit 0
+		echo "Starting debug console on tcp $DEBUG_CONSOLE_PORT"
+		start-stop-daemon -S -q -p $PIDFILE -m -b -x /usr/sbin/telnetd -- -F -p "$DEBUG_CONSOLE_PORT" -l /bin/login
+		;;
+	stop)
+		start-stop-daemon -K -q -p $PIDFILE
+		;;
+	restart) "$0" stop; "$0" start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

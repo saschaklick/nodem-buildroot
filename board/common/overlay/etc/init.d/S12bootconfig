@@ -1,0 +1,19 @@
+#!/bin/sh
+# Puts BOOT_CONFIG of /data/config into config.txt of the boot partition (the firmware reads it before Linux),
+# between markers. When that changes the file, the device reboots once to make the firmware see it.
+[ "$1" = start ] || exit 0
+[ -r /data/config ] && . /data/config
+CFG=/mnt/boot/config.txt
+[ -w "$CFG" ] || exit 0
+NEW=$(mktemp /tmp/config.txt.XXXXXX) || exit 0
+# the file without an earlier block, then the block if there is one
+sed '/^# BEGIN \/data\/config$/,/^# END \/data\/config$/d' "$CFG" > "$NEW"
+BLOCK=$(printf '%s\n' "$BOOT_CONFIG" | sed '/^[[:space:]]*$/d')
+if [ -n "$BLOCK" ]; then
+	printf '# BEGIN /data/config\n%s\n# END /data/config\n' "$BLOCK" >> "$NEW"
+fi
+if ! cmp -s "$CFG" "$NEW"; then
+	echo "bootconfig: config.txt changed by /data/config, rebooting once"
+	cat "$NEW" > "$CFG" && sync && rm -f "$NEW" && reboot
+fi
+rm -f "$NEW"

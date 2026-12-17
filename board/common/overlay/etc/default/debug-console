@@ -1,0 +1,4 @@
+# Debug console: a login (root, empty password) on a TCP port, for use without the UART.
+# NO ENCRYPTION AND NO PASSWORD: for a development network only. Empty = off (the default).
+# Enable it with a port, e.g. 2323, then /etc/init.d/S43debug-console restart; connect with telnet <ip> 2323.
+DEBUG_CONSOLE_PORT=
