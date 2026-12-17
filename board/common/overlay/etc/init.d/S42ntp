@@ -1,0 +1,26 @@
+#!/bin/sh
+# Time sync: the board has no battery-backed clock, so it starts in 1970 and TLS
+# certificates would be "not yet valid". busybox ntpd steps the clock on first contact.
+# Servers: /data/ntp.servers (one per line) if present, else the pool.
+PIDFILE=/var/run/ntpd.pid
+SERVERS=/data/ntp.servers
+
+case "$1" in
+	start)
+		args=""
+		if [ -s "$SERVERS" ]; then
+			for s in $(cat "$SERVERS"); do args="$args -p $s"; done
+		else
+			args="-p 0.pool.ntp.org -p 1.pool.ntp.org -p 2.pool.ntp.org"
+		fi
+		echo "Starting ntpd"
+		# shellcheck disable=SC2086
+		start-stop-daemon -S -q -p $PIDFILE -m -b -x /usr/sbin/ntpd -- -n $args
+		;;
+	stop)
+		echo "Stopping ntpd"
+		start-stop-daemon -K -q -p $PIDFILE
+		;;
+	restart) "$0" stop; "$0" start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

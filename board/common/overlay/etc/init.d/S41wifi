@@ -1,0 +1,33 @@
+#!/bin/sh
+# Wi-Fi client on a USB dongle: wpa_supplicant + DHCP on wlan0.
+# Config: /data/wifi/wpa_supplicant.conf (seeded from /etc/wifi on first boot).
+IF=wlan0
+CONF=/data/wifi/wpa_supplicant.conf
+DEFAULT=/etc/wifi/wpa_supplicant.conf.default
+
+case "$1" in
+	start)
+		mkdir -p /data/wifi
+		[ -f "$CONF" ] || cp "$DEFAULT" "$CONF"
+		chmod 600 "$CONF"
+		(
+			# the dongle may need a few seconds to enumerate and load its firmware
+			n=0
+			while [ ! -d /sys/class/net/$IF ] && [ $n -lt 20 ]; do sleep 1; n=$((n+1)); done
+			if [ ! -d /sys/class/net/$IF ]; then
+				echo "wifi: no $IF (no supported dongle?)"
+				exit 0
+			fi
+			ip link set $IF up
+			wpa_supplicant -B -i $IF -D nl80211 -c "$CONF" -P /run/wpa_supplicant.$IF.pid
+			udhcpc -b -i $IF -p /run/udhcpc.$IF.pid -x "hostname:$(hostname)"
+		) &
+		;;
+	stop)
+		for p in /run/udhcpc.$IF.pid /run/wpa_supplicant.$IF.pid; do
+			[ -f "$p" ] && kill "$(cat "$p")" 2>/dev/null
+		done
+		;;
+	restart) "$0" stop; sleep 1; "$0" start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

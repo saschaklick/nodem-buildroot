@@ -1,0 +1,16 @@
+# Copied to /data/wifi/wpa_supplicant.conf on first boot; edit that copy
+# (persistent, kept across A/B updates), then: /etc/init.d/S41wifi restart
+ctrl_interface=/var/run/wpa_supplicant
+ctrl_interface_group=0
+update_config=1
+ap_scan=1
+
+# Two-letter regulatory domain of the place the device is used, e.g. DE, US:
+#country=XX
+
+# Add networks with wpa_cli (wpa_cli add_network / set_network / save_config) or here:
+#network={
+#	ssid="my-network"
+#	psk="my-passphrase"
+#	key_mgmt=WPA-PSK
+#}
