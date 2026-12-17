@@ -1,3 +1,14 @@
+# No text on the screen: an environment saved by an earlier U-Boot still has the video console in it
+# (saved below, so from the next boot on it is quiet from the start).
+setenv stdin serial
+setenv stdout serial
+setenv stderr serial
+
+# The nodem logo on the screen, as early as the script runs (a missing file or screen is no reason not to boot).
+if load mmc 0:1 ${ramdisk_addr_r} nodem-logo.bmp; then
+	bmp display ${ramdisk_addr_r} m m
+fi
+
 # A/B slot selection, RAUC U-Boot boot-selection scheme.
 # BOOT_ORDER: slots in priority order; BOOT_x_LEFT: remaining boot attempts.
 # A slot's counter is reset to 3 by RAUC on install and kept by `rauc status

@@ -26,3 +26,8 @@ CONFIG_DEBUG_UART_ANNOUNCE=y
 # CONFIG_USB_ETHER_SMSC95XX is not set
 # CONFIG_USB_DWC2 is not set
 # CONFIG_USB is not set
+
+# The screen belongs to the application: no U-Boot logo or text on it (the console is the serial port only,
+# see patches/uboot/0002), but the boot script can draw the nodem logo (bmp display).
+# CONFIG_VIDEO_LOGO is not set
+CONFIG_CMD_BMP=y

@@ -1,0 +1,20 @@
+rpi: keep the U-Boot console on the serial port
+
+The screen is for the application: no U-Boot text on the video output (the
+boot script draws the logo itself). USB is not built in either, so no usbkbd.
+---
+--- a/board/raspberrypi/rpi/rpi.env
++++ b/board/raspberrypi/rpi/rpi.env
+@@ -5,9 +5,9 @@
+ dhcpuboot=usb start; dhcp u-boot.uimg; bootm
+ 
+ /* Environment */
+-stdin=serial,usbkbd
+-stdout=serial,vidconsole
+-stderr=serial,vidconsole
++stdin=serial
++stdout=serial
++stderr=serial
+ 
+ /* DFU over USB/UDC */
+ #ifdef CONFIG_CMD_DFU
