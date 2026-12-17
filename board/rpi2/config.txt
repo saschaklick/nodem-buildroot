@@ -1,0 +1,30 @@
+# Raspberry Pi firmware config. The firmware starts U-Boot, which selects the
+# A/B slot and loads the kernel from that slot's root filesystem (/boot/zImage).
+start_file=start.elf
+fixup_file=fixup.dat
+kernel=u-boot.bin
+disable_overscan=1
+disable_splash=1
+
+# Serial console on the 40-pin header (3.3 V UART: GPIO14 TXD = pin 8,
+# GPIO15 RXD = pin 10, GND = pin 6; 115200 8N1). The BCM2836 has no other UART pins on the
+# header, so a display that covers pins 1-26 hides it (use a stacking header or the network).
+enable_uart=1
+# Also print the GPU firmware's own boot log (bootcode/start.elf) to the UART:
+# shows why a board stops at the rainbow screen.
+uart_2ndstage=1
+
+# KMS/DRM HDMI output
+dtoverlay=vc4-kms-v3d
+
+# Optional: a 3.5" 480x320 SPI display (ILI9486, XPT2046 touch) on header pins 1-26: SPI0 with CE0 = display,
+# CE1 = touch, DC GPIO24, reset GPIO25, backlight GPIO22, pen IRQ GPIO17. It shows up as another
+# framebuffer (the HDMI KMS one is fb0 while a screen is attached) and an input device for the touch.
+# Start at 32 MHz and go up (62500000) while the picture is stable. rotate = 0/90/180/270;
+# swapxy/invx/invy fix the touch axes. Also set NODEM_FB_NAME=fb_ili9486 in /etc/default/nodem-client.
+#dtoverlay=piscreen,speed=32000000,rotate=90
+# i2c on the header (GPIO2 SDA = pin 3, GPIO3 SCL = pin 5): /dev/i2c-1; the speed of the bus is set here
+dtparam=i2c_arm=on
+dtparam=i2c_arm_baudrate=100000
+# hardware pwm on GPIO18 and GPIO19 (/sys/class/pwm/pwmchip0). Take these two lines out to have the pins as plain gpio.
+dtoverlay=pwm-2chan,pin=18,func=2,pin2=19,func2=2

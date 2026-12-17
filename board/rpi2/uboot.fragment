@@ -1,0 +1,28 @@
+# Keep the environment (A/B state) in a file on the FAT boot partition.
+# CONFIG_ENV_IS_IN_MMC is not set
+CONFIG_ENV_IS_IN_FAT=y
+CONFIG_ENV_FAT_INTERFACE="mmc"
+CONFIG_ENV_FAT_DEVICE_AND_PART="0:1"
+CONFIG_ENV_FAT_FILE="uboot.env"
+CONFIG_ENV_SIZE=0x4000
+
+# Early debug console on the PL011 (GPIO14/15) the firmware already set up: prints
+# "<debug_uart>" before U-Boot's driver model starts. SKIP_INIT keeps the
+# firmware's baud settings. Handy when the normal console is missing again.
+CONFIG_DEBUG_UART=y
+CONFIG_DEBUG_UART_PL011=y
+CONFIG_DEBUG_UART_BASE=0x3f201000
+CONFIG_DEBUG_UART_CLOCK=48000000
+CONFIG_DEBUG_UART_SKIP_INIT=y
+CONFIG_DEBUG_UART_ANNOUNCE=y
+
+# No USB in U-Boot: it is only used for a keyboard/network that we don't need, and
+# "usb start" (run by preboot) stalls on the Pi 2's DWC2 controller. Linux brings up
+# USB and Ethernet itself; U-Boot boots from the SD card only.
+# CONFIG_USE_PREBOOT is not set
+# CONFIG_CMD_USB is not set
+# CONFIG_USB_KEYBOARD is not set
+# CONFIG_USB_HOST_ETHER is not set
+# CONFIG_USB_ETHER_SMSC95XX is not set
+# CONFIG_USB_DWC2 is not set
+# CONFIG_USB is not set

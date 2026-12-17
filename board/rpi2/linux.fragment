@@ -1,0 +1,73 @@
+# Needed for RAUC verity bundles and the A/B layout.
+CONFIG_BLK_DEV_LOOP=y
+CONFIG_MD=y
+CONFIG_BLK_DEV_DM=y
+CONFIG_DM_VERITY=y
+CONFIG_CRYPTO_SHA256=y
+CONFIG_SQUASHFS=y
+CONFIG_SQUASHFS_ZLIB=y
+CONFIG_SQUASHFS_XZ=y
+CONFIG_EXT4_FS=y
+CONFIG_VFAT_FS=y
+CONFIG_NLS_CODEPAGE_437=y
+CONFIG_NLS_ISO8859_1=y
+# HDMI output through the VC4 KMS driver (built in: no module loading at boot)
+CONFIG_DRM=y
+CONFIG_DRM_VC4=y
+CONFIG_DRM_FBDEV_EMULATION=y
+CONFIG_FRAMEBUFFER_CONSOLE=y
+# DRM_VC4 can only be built in if its dependencies are built in too
+CONFIG_SND=y
+CONFIG_SND_SOC=y
+CONFIG_RASPBERRYPI_FIRMWARE=y
+# CONFIG_DRM_VC4_HDMI_CEC is not set
+# The HDMI DDC (EDID) bus is an i2c-bcm2835 controller: vc4's HDMI defers forever
+# without it, and nothing here loads modules at boot.
+CONFIG_I2C_BCM2835=y
+
+# --- Wi-Fi: USB dongles, chosen for coverage per size (see README) ---
+# Realtek (rtl8xxxu: 8188EU/8188CU/8192CU/8192EU/8723xU), Ralink rt2800usb,
+# MediaTek MT7601U, Atheros AR9271 (ath9k_htc). Everything else is switched off.
+CONFIG_RTL8XXXU=m
+# CONFIG_RTL8192CU is not set
+# CONFIG_RTLWIFI is not set
+# CONFIG_RTL8187 is not set
+# CONFIG_RTW88 is not set
+# CONFIG_RTW89 is not set
+CONFIG_RT2800USB=m
+# CONFIG_RT2500USB is not set
+# CONFIG_RT73USB is not set
+CONFIG_MT7601U=m
+# CONFIG_MT76x0U is not set
+# CONFIG_MT76x2U is not set
+# CONFIG_MT7921U is not set
+# CONFIG_MT7925U is not set
+CONFIG_ATH9K_HTC=m
+# CONFIG_ATH9K is not set
+# CONFIG_CARL9170 is not set
+# CONFIG_ATH6KL is not set
+# CONFIG_WLAN_VENDOR_ADMTEK is not set
+# CONFIG_WLAN_VENDOR_ATMEL is not set
+# CONFIG_WLAN_VENDOR_BROADCOM is not set
+# CONFIG_WLAN_VENDOR_INTEL is not set
+# CONFIG_WLAN_VENDOR_INTERSIL is not set
+# CONFIG_WLAN_VENDOR_MARVELL is not set
+# CONFIG_WLAN_VENDOR_MICROCHIP is not set
+# CONFIG_WLAN_VENDOR_PURELIFI is not set
+# CONFIG_WLAN_VENDOR_RSI is not set
+# CONFIG_WLAN_VENDOR_SILABS is not set
+# CONFIG_WLAN_VENDOR_ST is not set
+# CONFIG_WLAN_VENDOR_TI is not set
+# CONFIG_WLAN_VENDOR_ZYDAS is not set
+# CONFIG_WLAN_VENDOR_QUANTENNA is not set
+# CONFIG_MAC80211_HWSIM is not set
+
+# --- nodem-client's rpi feature: the Pi's gpio, i2c and pwm through kernel interfaces ---
+# /dev/gpiochip* (uAPI v2)
+CONFIG_GPIOLIB=y
+CONFIG_GPIO_CDEV=y
+# /dev/i2c-* (the controller, I2C_BCM2835, is already on)
+CONFIG_I2C_CHARDEV=y
+# /sys/class/pwm for the hardware pwm of GPIO 12, 13, 18, 19
+CONFIG_PWM=y
+CONFIG_PWM_BCM2835=y

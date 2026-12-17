@@ -1,0 +1,17 @@
+serial: pl01x: match "arm,pl011-axi"
+
+The Raspberry Pi kernel device trees (bcm270x.dtsi) replace the uart0
+compatible with just "arm,pl011-axi". Without a match U-Boot finds no
+serial device and has no console when it uses the firmware-provided DT.
+
+--- a/drivers/serial/serial_pl01x.c	2026-12-14 16:19:22.885203208 +0100
++++ b/drivers/serial/serial_pl01x.c	2026-12-14 16:19:22.887639291 +0100
+@@ -370,6 +370,8 @@
+ #if CONFIG_IS_ENABLED(OF_REAL)
+ static const struct udevice_id pl01x_serial_id[] ={
+ 	{.compatible = "arm,pl011", .data = TYPE_PL011},
++	/* Raspberry Pi kernel device trees use only this string for uart0 */
++	{.compatible = "arm,pl011-axi", .data = TYPE_PL011},
+ 	{.compatible = "arm,pl010", .data = TYPE_PL010},
+ 	{}
+ };
