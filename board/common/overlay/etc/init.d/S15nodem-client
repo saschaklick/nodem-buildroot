@@ -27,6 +27,10 @@ case "$1" in
 		[ -n "$CLOUD_HOST" ] && setkv "$CONF/config" cloud_host "$CLOUD_HOST"
 		[ -n "$REG_CODE" ] && setkv "$CONF/config" reg_code "$REG_CODE"
 		[ -n "$DEVICE_NAME" ] && setkv "$CONF/config" device_name "$DEVICE_NAME"
+		# the SPI device of the LED output (the client's default is /dev/spidev1.0, spi1)
+		[ -n "$NODEM_ILED_DEV" ] && setkv "$CONF/config" iled_dev "$NODEM_ILED_DEV"
+		# the i2c bus and address of the OLED (the client's default is 1:0x3c: /dev/i2c-1)
+		[ -n "$NODEM_OLED_DEV" ] && setkv "$CONF/config" oled_dev "$NODEM_OLED_DEV"
 		# Two independent outputs: the window (SDL, HDMI; NODEM_SCREEN) and a framebuffer device (the SPI
 		# display; "#fb,<n>", stored by the client). Both can show the picture at once.
 		# The client starts early, so nothing here may wait: the framebuffer is looked up, and the settings
@@ -55,6 +59,9 @@ case "$1" in
 			fi
 			CMDS=""
 			[ -n "$FBN" ] && CMDS="#fb,$FBN"
+			# the OLED on i2c ("#oled,ssd1306:128:64:0:0") and the intelligent LEDs on spi1 ("#iled,8:8:lti,,,"); "off" is none
+			[ -n "$NODEM_OLED" ] && CMDS="$CMDS #oled,$NODEM_OLED"
+			[ -n "$NODEM_ILED" ] && CMDS="$CMDS #iled,$NODEM_ILED"
 			[ -n "$NODEM_SCREEN" ] || CMDS="$CMDS #sdl2,off"
 			for c in $CMDS; do
 				n=0

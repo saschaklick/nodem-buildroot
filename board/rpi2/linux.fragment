@@ -71,3 +71,7 @@ CONFIG_I2C_CHARDEV=y
 # /sys/class/pwm for the hardware pwm of GPIO 12, 13, 18, 19
 CONFIG_PWM=y
 CONFIG_PWM_BCM2835=y
+# /dev/spidev* for the "iled" output (the LED data line is the MOSI of spi1, the controller of which is the aux one)
+CONFIG_SPI=y
+CONFIG_SPI_BCM2835AUX=m
+CONFIG_SPI_SPIDEV=m

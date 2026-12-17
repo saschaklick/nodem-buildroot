@@ -25,6 +25,12 @@ dtoverlay=vc4-kms-v3d
 #dtoverlay=piscreen,speed=32000000,rotate=90
 # i2c on the header (GPIO2 SDA = pin 3, GPIO3 SCL = pin 5): /dev/i2c-1; the speed of the bus is set here
 dtparam=i2c_arm=on
+# (100 kHz; 400000 gives an OLED on it, the "oled" output of nodem-client, a higher frame rate)
 dtparam=i2c_arm_baudrate=100000
-# hardware pwm on GPIO18 and GPIO19 (/sys/class/pwm/pwmchip0). Take these two lines out to have the pins as plain gpio.
-dtoverlay=pwm-2chan,pin=18,func=2,pin2=19,func2=2
+# hardware pwm on GPIO18 (channel 0, pin 12) and GPIO13 (channel 1, pin 33) (/sys/class/pwm/pwmchip0). GPIO19, the usual
+# second channel, is the MISO of spi1 below. Take these two lines out to have the pins as plain gpio.
+dtoverlay=pwm-2chan,pin=18,func=2,pin2=13,func2=4
+# spi1 on the header, for the "iled" output of nodem-client (a chain of WS2812-type LEDs): MOSI GPIO20 (pin 38) is
+# the data line, /dev/spidev1.0. SPI0 (GPIO7-11) stays with the SPI display. Its chip select (unused by LEDs) is
+# moved to GPIO16 so that GPIO18 stays free for the hardware pwm above (spi1 also takes GPIO19 = MISO, 20, 21). Take this line out if there are no LEDs.
+dtoverlay=spi1-1cs,cs0_pin=16

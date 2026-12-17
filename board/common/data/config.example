@@ -23,6 +23,23 @@ BOOT_CONFIG="
 dtoverlay=piscreen,speed=32000000,rotate=90
 "
 
+# --- OLED on i2c and intelligent LEDs on spi1 -------------------------------------------------------------------
+# Both are outputs of nodem-client besides the HDMI window and the SPI display; each shows what its entry in the
+# "#nodem" line maps onto it (the default line maps the whole picture), or an animated dotted border.
+# The OLED (SSD1306 or SH1106, 4 pins) on i2c-1: SDA = GPIO2 = pin 3, SCL = GPIO3 = pin 5, VCC 3.3 V = pin 1,
+# GND = pin 6. The value is the one of "#oled" of the nodem-esp32: <protocol>:<width>:<height>:<x>:<y>[:<rotation>]
+# (protocol ssd1306 or sh1106; x, y: where the glass starts in the RAM of the controller; rotation 0/90/180/270);
+# "off" switches it off.
+#NODEM_OLED=ssd1306:128:64:0:0
+# The i2c bus and address of the OLED, if not 1:0x3c (/dev/i2c-1)
+#NODEM_OLED_DEV=1:0x3c
+# A chain or matrix of WS2812-type LEDs on spi1 (dtoverlay=spi1-1cs is in config.txt): the data line is MOSI =
+# GPIO20 = pin 38 (through a 3.3 V -> 5 V level shifter for 5 V LEDs, with a common ground). The value is the one of
+# "#iled" of the nodem-esp32: <width>:<height>:<layout>,<protocol>,<color>,<off_color>. "off" switches it off.
+#NODEM_ILED=8:8:lti,,,
+# The SPI device of the LEDs, if not /dev/spidev1.0
+#NODEM_ILED_DEV=/dev/spidev1.0
+
 # --- Debug console ----------------------------------------------------------------------------------------
 # A root login on this TCP port (telnet <ip> 2323): NO password, NO encryption. Development networks only.
 DEBUG_CONSOLE_PORT=2323
