@@ -39,6 +39,6 @@ else
 	reset
 fi
 
-setenv bootargs "console=tty1 console=ttyAMA0,115200 root=/dev/mmcblk0p${rootpart} rootfstype=ext4 rootwait rw rauc.slot=${raucslot}"
+setenv bootargs "console=ttyAMA0,115200 logo.nologo vt.global_cursor_default=0 root=/dev/mmcblk0p${rootpart} rootfstype=ext4 rootwait rw rauc.slot=${raucslot}"
 load mmc 0:${rootpart} ${kernel_addr_r} /boot/zImage
 bootz ${kernel_addr_r} - ${fdt_addr}

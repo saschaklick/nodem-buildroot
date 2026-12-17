@@ -59,7 +59,7 @@ script assumes them), set `BR2_ROOTFS_POST_SCRIPT_ARGS="<name>"`, and `make <nam
 
 ## nodem-client (HDMI output)
 
-`BR2_PACKAGE_NODEM_CLIENT` builds `saschaklick/nodem-client` and `S90nodem-client` starts it at boot
+`BR2_PACKAGE_NODEM_CLIENT` builds `saschaklick/nodem-client` and `S15nodem-client` starts it at boot
 with `--screen 0` (full screen on HDMI via SDL2 KMSDRM + Mesa vc4). Settings: `/etc/default/nodem-client`;
 persistent conf dir `/data/nodem` (seeded from `/etc/nodem-client/config`).
 

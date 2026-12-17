@@ -201,10 +201,19 @@ if [ "$SYNCBOOT" = 1 ]; then
 	SRC=$(mktemp -d)
 	$SUDO mount -o loop,ro "$BOOTIMG" "$SRC" || die "cannot mount $BOOTIMG"
 	echo "refreshing the boot partition from $BOOTIMG (uboot.env kept)"
+	# the lines /data/config put into config.txt (S12bootconfig) stay, or the device would have to reboot once
+	# more to put them back
+	KEEP=$(mktemp)
+	$SUDO sed -n '/^# BEGIN \/data\/config$/,/^# END \/data\/config$/p' "$MNT/config.txt" 2>/dev/null > "$KEEP" || true
 	( cd "$SRC" && find . -type f ! -name uboot.env -print0 ) | while IFS= read -r -d '' f; do
 		$SUDO mkdir -p "$MNT/$(dirname "$f")"
 		$SUDO cp --no-preserve=all "$SRC/$f" "$MNT/$f"
 	done
+	if [ -s "$KEEP" ]; then
+		echo "kept the /data/config block of config.txt"
+		cat "$KEEP" | $SUDO tee -a "$MNT/config.txt" >/dev/null
+	fi
+	rm -f "$KEEP"
 	$SUDO umount "$SRC"; rmdir "$SRC"
 	sync
 fi

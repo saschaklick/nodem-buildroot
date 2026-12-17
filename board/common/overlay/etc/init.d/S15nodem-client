@@ -29,42 +29,41 @@ case "$1" in
 		[ -n "$DEVICE_NAME" ] && setkv "$CONF/config" device_name "$DEVICE_NAME"
 		# Two independent outputs: the window (SDL, HDMI; NODEM_SCREEN) and a framebuffer device (the SPI
 		# display; "#fb,<n>", stored by the client). Both can show the picture at once.
-		FBN=""
-		if [ -n "$NODEM_FB_NAME" ]; then
-			# its number depends on whether HDMI is attached, so it is looked up by the name the driver
-			# gives it; the driver may need a moment after the modules are loaded
-			n=0
-			while [ -z "$FBN" ] && [ $n -lt 15 ]; do
-				for d in /sys/class/graphics/fb[0-9]*; do
-					[ -r "$d/name" ] && [ "$(cat "$d/name")" = "$NODEM_FB_NAME" ] && FBN="${d##*fb}"
-				done
-				[ -n "$FBN" ] || { sleep 1; n=$((n+1)); }
-			done
-			[ -n "$FBN" ] || echo "nodem-client: no framebuffer named $NODEM_FB_NAME"
-		fi
-		[ -n "$FBN" ] || FBN="$NODEM_FB"
-		# the text console (tty1, where the login runs) draws on fb0, over the client (the client also takes
-		# it off the framebuffer it writes to; this is for the one set by hand)
-		if [ "$FBN" = "0" ] || [ "$NODEM_RELEASE_CONSOLE" = "1" ]; then
-			for v in /sys/class/vtconsole/vtcon*; do
-				grep -q "frame buffer" "$v/name" 2>/dev/null && echo 0 > "$v/bind"
-			done
-		fi
-		# the settings go in once the instance listens
-		CMDS=""
-		[ -n "$FBN" ] && CMDS="#fb,$FBN"
-		[ -n "$NODEM_SCREEN" ] || CMDS="$CMDS #sdl2,off"
-		if [ -n "$CMDS" ]; then
-			(
-				for c in $CMDS; do
-					n=0
-					while [ $n -lt 60 ]; do
-						nodem-client --conf "$CONF" -c "$c" >/dev/null 2>&1 && break
-						sleep 1; n=$((n+1))
+		# The client starts early, so nothing here may wait: the framebuffer is looked up, and the settings
+		# are sent once the instance listens, in the background.
+		(
+			FBN=""
+			if [ -n "$NODEM_FB_NAME" ]; then
+				# its number depends on whether HDMI is attached, so it is looked up by the name the driver
+				# gives it; the driver may need a moment after the modules are loaded
+				n=0
+				while [ -z "$FBN" ] && [ $n -lt 30 ]; do
+					for d in /sys/class/graphics/fb[0-9]*; do
+						[ -r "$d/name" ] && [ "$(cat "$d/name")" = "$NODEM_FB_NAME" ] && FBN="${d##*fb}"
 					done
+					[ -n "$FBN" ] || { sleep 1; n=$((n+1)); }
 				done
-			) &
-		fi
+				[ -n "$FBN" ] || echo "nodem-client: no framebuffer named $NODEM_FB_NAME"
+			fi
+			[ -n "$FBN" ] || FBN="$NODEM_FB"
+			# the client takes the text console off the framebuffer it writes to itself; this is for a console
+			# that is on one anyway (console=tty1 given again), or set by hand
+			if [ "$FBN" = "0" ] || [ "$NODEM_RELEASE_CONSOLE" = "1" ]; then
+				for v in /sys/class/vtconsole/vtcon*; do
+					grep -q "frame buffer" "$v/name" 2>/dev/null && echo 0 > "$v/bind"
+				done
+			fi
+			CMDS=""
+			[ -n "$FBN" ] && CMDS="#fb,$FBN"
+			[ -n "$NODEM_SCREEN" ] || CMDS="$CMDS #sdl2,off"
+			for c in $CMDS; do
+				n=0
+				while [ $n -lt 60 ]; do
+					nodem-client --conf "$CONF" -c "$c" >/dev/null 2>&1 && break
+					sleep 1; n=$((n+1))
+				done
+			done
+		) &
 		if [ -n "$NODEM_SCREEN" ]; then
 			nodem-client --conf "$CONF" --screen "$NODEM_SCREEN"
 		else

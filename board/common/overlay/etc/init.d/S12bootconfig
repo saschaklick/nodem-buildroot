@@ -15,5 +15,8 @@ fi
 if ! cmp -s "$CFG" "$NEW"; then
 	echo "bootconfig: config.txt changed by /data/config, rebooting once"
 	cat "$NEW" > "$CFG" && sync && rm -f "$NEW" && reboot
+	# init goes on with the rest of the boot until the reboot takes hold (the client would flash up
+	# and go black): hold it here
+	sleep 120
 fi
 rm -f "$NEW"

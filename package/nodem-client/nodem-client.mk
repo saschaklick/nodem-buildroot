@@ -13,7 +13,7 @@ NODEM_CLIENT_SITE = $(BR2_EXTERNAL_NODEM_PATH)/vendor
 NODEM_CLIENT_SITE_METHOD = file
 NODEM_CLIENT_DEPENDENCIES = sdl2 host-pkgconf
 
-# Defaults seeded into the persistent conf dir by S90nodem-client
+# Defaults seeded into the persistent conf dir by S15nodem-client
 define NODEM_CLIENT_INSTALL_CONF
 	mkdir -p $(TARGET_DIR)/usr/share/nodem-client
 	cp -r $(@D)/conf $(TARGET_DIR)/usr/share/nodem-client/conf

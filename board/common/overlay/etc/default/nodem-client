@@ -1,4 +1,4 @@
-# Settings of S90nodem-client.
+# Settings of S15nodem-client.
 # SDL video driver (KMS/DRM, no X/Wayland).
 SDL_VIDEODRIVER=kmsdrm
 # The window (SDL, KMS/DRM, GPU-rendered): the HDMI screen number. Empty = no window.

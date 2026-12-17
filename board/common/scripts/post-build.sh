@@ -23,3 +23,6 @@ cp "${KEYDIR}/dev.cert.pem" "${TARGET_DIR}/etc/rauc/keyring.pem"
 # Buildroot's own telnetd script (port 23) comes with the busybox telnetd; the debug console
 # (S43debug-console, /etc/default/debug-console) replaces it.
 rm -f "${TARGET_DIR}/etc/init.d/S50telnet"
+
+# The screens belong to the client: no login on tty1 (the serial port and the debug console remain).
+sed -i '/^tty[0-9]*::/d' "${TARGET_DIR}/etc/inittab"
