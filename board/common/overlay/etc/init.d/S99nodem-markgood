@@ -1,0 +1,11 @@
+#!/bin/sh
+# Confirm the running A/B slot once the system is up. Without this the
+# bootloader exhausts the slot's boot attempts and rolls back.
+# Add application health checks before the mark-good call.
+case "$1" in
+	start)
+		rauc status mark-good || echo "nodem: mark-good failed"
+		;;
+	stop) ;;
+	*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac
