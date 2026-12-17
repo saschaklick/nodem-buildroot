@@ -1,0 +1,2 @@
+# Package menus of the NODEM external tree.
+source "$BR2_EXTERNAL_NODEM_PATH/package/Config.in"
