@@ -5,7 +5,7 @@ Buildroot `BR2_EXTERNAL` tree (name `NODEM`). Currently targets: **rpi2**.
     make list
     make rpi2                 # fetches Buildroot 2026.05, builds output/rpi2
     make rpi2-menuconfig
-    make rpi2-savedefconfig   # writes back to configs/rpi2_defconfig
+    make rpi2-defconfig-diff  # after menuconfig: what to copy into defconfig/ or board/rpi2/defconfig
 
 Build outputs in `output/<board>/images/`:
 `sdcard.img` (full card image), `rootfs.ext4` (one slot), `nodem-<board>.raucb` (signed update bundle).
@@ -44,7 +44,8 @@ verifies it, and puts it first in `BOOT_ORDER`; data and the running slot are un
 The certificate is baked into the image as the RAUC keyring. Use a real PKI for releases.
 
 ## Layout
-- `configs/<board>_defconfig` – one per board; the board name is the make target
+- `defconfig/common.config`, `defconfig/<family>.config` – defconfig layers shared by all boards / a SoC family
+- `board/<board>/defconfig` – the board's own layer; merged with the two above into `output/<board>/merged.defconfig`; the board name is the make target
 - `board/common/` – board-independent overlay and scripts (stamp, mark-good, RAUC bundle)
 - `board/<board>/` – board-specific: boot script, genimage layout, fstab, RAUC slots, fragments
 - `package/` – project packages (`Config.in` + `.mk`)
@@ -52,10 +53,10 @@ The certificate is baked into the image as the RAUC keyring. Use a real PKI for 
 - `scripts/` – host tools (`flash.sh`, `ubootenv.py`, `gen-dev-keys.sh`)
 
 ## Adding a board
-Copy the closest upstream `buildroot/configs/<x>_defconfig` to `configs/<name>_defconfig`,
-add `board/<name>/` (bootloader script, genimage layout, `fstab`, `rauc/system.conf`,
-`fw_env.config`), keep partition numbers 1=boot, 2=slot A, 3=slot B, 4=data (the flash
-script assumes them), set `BR2_ROOTFS_POST_SCRIPT_ARGS="<name>"`, and `make <name>`.
+Follow [docs/PORTING.md](docs/PORTING.md): it lists what to find out about the new
+board, the files to create (`board/<name>/defconfig` and the rest of `board/<name>/`), the contract
+the tooling relies on, and how to check the result with `make <name>-check` (static) and
+`make <name>-check-images` (after `make <name>`) up to a flashable `sdcard.img`.
 
 ## nodem-client (HDMI output)
 
@@ -89,6 +90,13 @@ the following. Copy it to `/data/config`, edit it and reboot; an update flash do
   `BOOT_CONFIG` lines into it (between `# BEGIN /data/config` and `# END /data/config`) and reboots once when
   that changed the file. The SPI and display drivers are always loaded (`modules-load.d/spi-display.conf`).
   The client writes to the display as a framebuffer (`#fb`), together with the HDMI window.
+- **OLED and LEDs**: `NODEM_OLED=ssd1306:128:64:0:0` is an SSD1306/SH1106 OLED (`#oled`, the value of the nodem-esp32) on i2c-1 (GPIO2/3, pins 3/5; `NODEM_OLED_DEV` for another bus or address).
+  `NODEM_ILED=<w>:<h>:<layout>,...` is a chain of WS2812-type LEDs on spi1 (MOSI GPIO20, pin 38; `#iled`, the value
+  of the nodem-esp32), `NODEM_ILED_DEV` its SPI device if not `/dev/spidev1.0`. i2c and spi1 are on in the image
+  (`config.txt`: `i2c_arm`, `spi1-1cs` with its chip select moved to GPIO16 for the hardware pwm on GPIO18, whose second channel is on GPIO13 because spi1 uses GPIO19;
+  `linux.fragment`: `spidev`; `boot.vars`: `spidev.bufsiz` for long chains; `modules-load.d/spi-leds.conf`).
+  Together with the SPI display (SPI0) and HDMI there are four outputs at once. They need the client revision that
+  has them (`make update-client`).
 - **Debug console**: `DEBUG_CONSOLE_PORT=2323` is a root login on that TCP port. No password, no encryption:
   development networks only.
 - **Pixel format** of the client's surface: `NODEM_CLIENT_PIXEL_MODE` in `package/nodem-client/nodem-client.mk`
