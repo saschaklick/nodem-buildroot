@@ -1,0 +1,6 @@
+# Defaults of nodem-client, copied to $NODEM_CLIENT_CONF/config (/data/nodem/config) on the first start.
+# Without a cloud host the client runs unregistered. To use a cloud, set (or change them later with the
+# client's #host / #reg commands):
+#cloud_host=cloud.example.com
+#reg_code=
+#device_name=

@@ -1,0 +1,16 @@
+# Settings of S90nodem-client.
+# SDL video driver (KMS/DRM, no X/Wayland).
+SDL_VIDEODRIVER=kmsdrm
+# The window (SDL, KMS/DRM, GPU-rendered): the HDMI screen number. Empty = no window.
+NODEM_SCREEN=0
+# A framebuffer device the picture is written to as well, without SDL, e.g. an SPI display. Its number
+# depends on whether an HDMI screen is attached (fb0 without one, else fb1), so it can be found by the
+# name its driver gives it (see /sys/class/graphics/fb*/name). NODEM_FB sets a number instead (ignored while
+# the name is found). Empty = none.
+# Both are stored in /data/nodem as the "fb" entry; by hand: nodem-client --conf /data/nodem -c '#fb,off'
+#NODEM_FB_NAME=fb_ili9486   # the 3.5" SPI display (ILI9486), see board/rpi2/config.txt
+#NODEM_FB=0
+# 1 = also take the text console off fb0 (the client does that itself for the framebuffer it writes to)
+NODEM_RELEASE_CONSOLE=0
+# Persistent conf dir (instances, registration, packages)
+NODEM_CLIENT_CONF=/data/nodem

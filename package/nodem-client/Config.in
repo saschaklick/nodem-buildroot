@@ -1,0 +1,15 @@
+config BR2_PACKAGE_NODEM_CLIENT
+	bool "nodem-client"
+	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
+	depends on BR2_PACKAGE_SDL2_KMSDRM
+	select BR2_PACKAGE_HOST_RUSTC
+	select BR2_PACKAGE_SDL2
+	help
+	  nodem UI client (github.com/saschaklick/nodem-client), rendering
+	  to a full screen SDL2/KMSDRM output.
+
+	  The source tarball (client + nodem-rs + vendored crates) is made
+	  by scripts/vendor-nodem-client.sh, run by the top-level Makefile.
+
+comment "nodem-client needs SDL2 with the KMS/DRM video driver"
+	depends on !BR2_PACKAGE_SDL2_KMSDRM

@@ -1,0 +1,80 @@
+#!/bin/sh
+# Run nodem-client at boot, full screen on the KMS/DRM output.
+[ -r /etc/default/nodem-client ] && . /etc/default/nodem-client
+# settings of the user, kept on the data partition (see /data/config.example)
+[ -r /data/config ] && . /data/config
+export SDL_VIDEODRIVER NODEM_CLIENT_CONF
+CONF="${NODEM_CLIENT_CONF:-/data/nodem}"
+SEED=/usr/share/nodem-client/conf
+
+seed() {
+	[ -d "$CONF" ] && return 0
+	mkdir -p "$CONF" && cp -r "$SEED"/. "$CONF"/
+	[ -f /etc/nodem-client/config ] && cp /etc/nodem-client/config "$CONF/config"
+}
+
+# set or replace KEY=value in a file
+setkv() {
+	{ grep -v "^$2=" "$1" 2>/dev/null; echo "$2=$3"; } > "$1.tmp" && chmod 600 "$1.tmp" && mv "$1.tmp" "$1"
+}
+
+case "$1" in
+	start)
+		echo "Starting nodem-client"
+		# /data is mounted by S01 mountall (fstab)
+		seed || { echo "nodem-client: cannot prepare $CONF"; exit 1; }
+		# cloud settings of /data/config
+		[ -n "$CLOUD_HOST" ] && setkv "$CONF/config" cloud_host "$CLOUD_HOST"
+		[ -n "$REG_CODE" ] && setkv "$CONF/config" reg_code "$REG_CODE"
+		[ -n "$DEVICE_NAME" ] && setkv "$CONF/config" device_name "$DEVICE_NAME"
+		# Two independent outputs: the window (SDL, HDMI; NODEM_SCREEN) and a framebuffer device (the SPI
+		# display; "#fb,<n>", stored by the client). Both can show the picture at once.
+		FBN=""
+		if [ -n "$NODEM_FB_NAME" ]; then
+			# its number depends on whether HDMI is attached, so it is looked up by the name the driver
+			# gives it; the driver may need a moment after the modules are loaded
+			n=0
+			while [ -z "$FBN" ] && [ $n -lt 15 ]; do
+				for d in /sys/class/graphics/fb[0-9]*; do
+					[ -r "$d/name" ] && [ "$(cat "$d/name")" = "$NODEM_FB_NAME" ] && FBN="${d##*fb}"
+				done
+				[ -n "$FBN" ] || { sleep 1; n=$((n+1)); }
+			done
+			[ -n "$FBN" ] || echo "nodem-client: no framebuffer named $NODEM_FB_NAME"
+		fi
+		[ -n "$FBN" ] || FBN="$NODEM_FB"
+		# the text console (tty1, where the login runs) draws on fb0, over the client (the client also takes
+		# it off the framebuffer it writes to; this is for the one set by hand)
+		if [ "$FBN" = "0" ] || [ "$NODEM_RELEASE_CONSOLE" = "1" ]; then
+			for v in /sys/class/vtconsole/vtcon*; do
+				grep -q "frame buffer" "$v/name" 2>/dev/null && echo 0 > "$v/bind"
+			done
+		fi
+		# the settings go in once the instance listens
+		CMDS=""
+		[ -n "$FBN" ] && CMDS="#fb,$FBN"
+		[ -n "$NODEM_SCREEN" ] || CMDS="$CMDS #sdl2,off"
+		if [ -n "$CMDS" ]; then
+			(
+				for c in $CMDS; do
+					n=0
+					while [ $n -lt 60 ]; do
+						nodem-client --conf "$CONF" -c "$c" >/dev/null 2>&1 && break
+						sleep 1; n=$((n+1))
+					done
+				done
+			) &
+		fi
+		if [ -n "$NODEM_SCREEN" ]; then
+			nodem-client --conf "$CONF" --screen "$NODEM_SCREEN"
+		else
+			nodem-client --conf "$CONF"
+		fi
+		;;
+	stop)
+		echo "Stopping nodem-client"
+		nodem-client --conf "$CONF" -c '#quit' >/dev/null 2>&1
+		;;
+	restart) "$0" stop; sleep 1; "$0" start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac
