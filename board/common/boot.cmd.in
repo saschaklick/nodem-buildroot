@@ -1,13 +1,24 @@
-# No text on the screen: an environment saved by an earlier U-Boot still has the video console in it
+# NODEM boot script, the same for every board. Generated into output/<board>/boot.cmd by
+# scripts/gen-bootscript.py: a NAME between two at-signs is replaced by the value from board/<board>/boot.vars,
+# '#if NAME' ... '#endif' keeps the lines in between only when NAME is 1 there.
+#
+# What is on the outputs, and when (this is the product's boot behaviour, do not change it per board):
+#   - serial console: U-Boot text and the kernel log, always (it is the debug path)
+#   - screens: no U-Boot text, no U-Boot logo, no kernel logo, no blinking cursor; the nodem logo from
+#     the moment this script runs (boards whose U-Boot has video); then the application owns the screens.
+
+# No text on the screen: an environment saved by an earlier U-Boot may still have the video console in it
 # (saved below, so from the next boot on it is quiet from the start).
 setenv stdin serial
 setenv stdout serial
 setenv stderr serial
 
+#if LOGO
 # The nodem logo on the screen, as early as the script runs (a missing file or screen is no reason not to boot).
-if load mmc 0:1 ${ramdisk_addr_r} nodem-logo.bmp; then
+if load mmc @BOOT_DEV@:1 ${ramdisk_addr_r} nodem-logo.bmp; then
 	bmp display ${ramdisk_addr_r} m m
 fi
+#endif
 
 # A/B slot selection, RAUC U-Boot boot-selection scheme.
 # BOOT_ORDER: slots in priority order; BOOT_x_LEFT: remaining boot attempts.
@@ -50,6 +61,7 @@ else
 	reset
 fi
 
-setenv bootargs "console=ttyAMA0,115200 logo.nologo vt.global_cursor_default=0 root=/dev/mmcblk0p${rootpart} rootfstype=ext4 rootwait rw rauc.slot=${raucslot}"
-load mmc 0:${rootpart} ${kernel_addr_r} /boot/zImage
-bootz ${kernel_addr_r} - ${fdt_addr}
+# Kernel: console on the serial port; no kernel logo, no blinking cursor on the screens.
+setenv bootargs "console=@CONSOLE@ logo.nologo vt.global_cursor_default=0 @BOOTARGS_EXTRA@root=@ROOT_DISK@${rootpart} rootfstype=ext4 rootwait rw rauc.slot=${raucslot}"
+load mmc @BOOT_DEV@:${rootpart} ${kernel_addr_r} @KERNEL_PATH@
+@KERNEL_BOOT_CMD@

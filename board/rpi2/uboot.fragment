@@ -1,10 +1,5 @@
-# Keep the environment (A/B state) in a file on the FAT boot partition.
-# CONFIG_ENV_IS_IN_MMC is not set
-CONFIG_ENV_IS_IN_FAT=y
-CONFIG_ENV_FAT_INTERFACE="mmc"
+# The environment is a file on the FAT boot partition (see board/common/uboot.fragment): the device number of it.
 CONFIG_ENV_FAT_DEVICE_AND_PART="0:1"
-CONFIG_ENV_FAT_FILE="uboot.env"
-CONFIG_ENV_SIZE=0x4000
 
 # Early debug console on the PL011 (GPIO14/15) the firmware already set up: prints
 # "<debug_uart>" before U-Boot's driver model starts. SKIP_INIT keeps the
@@ -26,8 +21,3 @@ CONFIG_DEBUG_UART_ANNOUNCE=y
 # CONFIG_USB_ETHER_SMSC95XX is not set
 # CONFIG_USB_DWC2 is not set
 # CONFIG_USB is not set
-
-# The screen belongs to the application: no U-Boot logo or text on it (the console is the serial port only,
-# see patches/uboot/0002), but the boot script can draw the nodem logo (bmp display).
-# CONFIG_VIDEO_LOGO is not set
-CONFIG_CMD_BMP=y

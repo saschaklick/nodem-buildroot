@@ -10,8 +10,6 @@ trap 'rm -rf "${ROOTPATH_TMP}"' EXIT
 mkdir -p "${ROOTPATH_TMP}/data"
 cp -r "${BOARD_DIR}/../common/data/." "${ROOTPATH_TMP}/data/"
 rm -rf "${GENIMAGE_TMP}"
-# The logo the boot script draws (genimage takes the boot files from BINARIES_DIR)
-cp "${BOARD_DIR}/nodem-logo.bmp" "${BINARIES_DIR}/nodem-logo.bmp"
 genimage \
 	--rootpath "${ROOTPATH_TMP}" \
 	--tmppath "${GENIMAGE_TMP}" \

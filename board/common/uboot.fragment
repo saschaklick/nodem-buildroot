@@ -1,0 +1,17 @@
+# U-Boot options every board gets (listed first in BR2_TARGET_UBOOT_CONFIG_FRAGMENT_FILES by defconfig/common.config).
+# The board's own fragment adds the device number of the boot partition (CONFIG_ENV_FAT_DEVICE_AND_PART="<dev>:1").
+
+# Keep the environment (A/B state) in a file on the FAT boot partition (partition 1).
+# CONFIG_ENV_IS_IN_MMC is not set
+# CONFIG_ENV_IS_IN_FLASH is not set
+# CONFIG_ENV_IS_IN_SPI_FLASH is not set
+CONFIG_ENV_IS_IN_FAT=y
+CONFIG_ENV_FAT_INTERFACE="mmc"
+CONFIG_ENV_FAT_FILE="uboot.env"
+CONFIG_ENV_SIZE=0x4000
+
+# The screens belong to the application: no U-Boot logo or text on them (the console is the serial port only,
+# see board/common/boot.cmd.in), but the boot script can draw the nodem logo (bmp display).
+# Options that the board's U-Boot does not have (no video) are dropped by Kconfig.
+# CONFIG_VIDEO_LOGO is not set
+CONFIG_CMD_BMP=y
